@@ -13,101 +13,42 @@ main{padding:28px 0 50px}.summary{display:grid;grid-template-columns:repeat(5,1f
 <section class="hero"><div class="wrap"><div class="label">Supervised Work Experience</div><h1>Papan Pemuka SWE</h1><p>Pejabat Kesihatan Daerah Seberang Perai Utara · Semak kemajuan bagi sembilan fungsi kesihatan awam.</p><div class="badge" id="mode"></div></div></section>
 <main id="ringkasan"><div class="wrap">
 <div id="summary" class="summary" aria-label="Ringkasan status"></div>
-<section id="local" class="panel sensitive hide"><h2>Ruang Kerja Luar Talian</h2><p class="dim">Fail Word kekal pada komputer ini. Pilih fail bernama “Fungsi 1” hingga “Fungsi 9” untuk padanan automatik. Pilihan fail tidak kekal selepas halaman ditutup. Simpan log sebagai JSON sebelum menutup halaman.</p>
-<div class="controls"><label>Pilih fail Word (.docx)<input type="file" id="docs" accept=".docx" multiple></label><label>Import log JSON (gantikan log semasa)<input type="file" id="import" accept=".json"></label></div>
-<p><button class="btn" id="export" type="button">Eksport log JSON</button></p><p class="notice" id="notice" role="status"></p></section>
 <section id="fungsi"><h2>9 Fungsi Kesihatan Awam</h2><p class="dim muted" id="hint"></p><div class="toolbar">
 <label>Cari fungsi atau aktiviti<input id="search" type="search" placeholder="Contoh: penyelidikan"></label>
 <label>Status fungsi<select id="filter"></select></label>
 </div><div class="cards" id="cards"></div><p id="matches" class="dim" role="status"></p></section>
-<section id="entry" class="panel hide"><h2>Rekod Aktiviti</h2><p class="dim">Rekod tugasan tanpa nama pesakit, nombor pengenalan atau maklumat terhad. Medan status menetapkan status fungsi bagi tarikh aktiviti itu.</p>
-<form id="record" class="controls"><label>Fungsi<select name="fn" required></select></label><label>Tarikh aktiviti<input name="date" type="date" required></label><label class="wide">Aktiviti ringkas<input name="activity" maxlength="200" required></label><label>Status fungsi<select name="status" required></select></label><label>Tindakan seterusnya<input name="next" maxlength="200"></label><div class="wide actions"><button class="btn primary" type="submit" id="save">Tambah rekod</button><button type="button" class="btn hide" id="cancel">Batal suntingan</button></div></form></section>
 <section class="panel" id="log"><h2>Log Aktiviti</h2><p class="dim muted" id="logintro"></p><div class="toolbar">
-<label>Fungsi<select id="logfn"></select></label><label>Bulan<input type="month" id="month"></label><label>Status rekod<select id="logstatus"></select></label><div class="actions"><button class="btn" type="button" id="resetlog">Kosongkan penapis</button></div>
+<label>Fungsi<select id="logfn"></select></label><label>Status rekod<select id="logstatus"></select></label><div class="actions"><button class="btn" type="button" id="resetlog">Kosongkan penapis</button></div>
 </div>
-<div class="scroll" tabindex="0" aria-label="Jadual log aktiviti"><table><thead><tr id="loghead"><th>Tarikh</th><th>Fungsi</th><th>Aktiviti</th><th>Status</th><th>Tindakan seterusnya</th></tr></thead><tbody id="logbody"></tbody></table></div><p id="logmatches" class="dim" role="status"></p></section>
+<div class="scroll" tabindex="0" aria-label="Jadual log aktiviti"><table><thead><tr id="loghead"><th>Fungsi</th><th>Ringkasan aktiviti</th><th>Status</th></tr></thead><tbody id="logbody"></tbody></table></div><p id="logmatches" class="dim" role="status"></p></section>
 </div></main><footer class="wrap">SWE PKD SPU · Pemantauan kemajuan tidak menggantikan borang penilaian dan tandatangan rasmi.</footer>
 <script>
 'use strict';
-const offline = false && location.protocol === 'file:';
-const fns = ['Pemantauan dan Analisa Situasi Kesihatan','Survelan Epidemiologi, Pencegahan dan Pengawalan Penyakit','Pembangunan Polisi dan Perancangan','Pengurusan Strategik Sistem Kesihatan Awam','Peraturan dan Penguatkuasaan','Pembangunan dan Perancangan Sumber Manusia','Promosi Kesihatan, Penglibatan Sosial dan Pemerkasaan','Kualiti Perkhidmatan Kesihatan','Penyelidikan, Pembangunan dan Inovasi'];
-const statuses = ['Belum Mula','Dalam Tindakan','Sedia untuk Semakan','Disahkan'];
-const demo = [
-{id:1,fn:1,date:'2026-07-06',activity:'Contoh: sediakan ringkasan indikator kesihatan',status:1,next:'Semak kelengkapan jadual indikator'},
-{id:2,fn:2,date:'2026-07-13',activity:'Contoh: olah jadual surveilans daripada data rekaan',status:2,next:'Semak draf bersama penyelia'},
-{id:3,fn:7,date:'2026-08-03',activity:'Contoh: sediakan bahan pendidikan komuniti',status:3,next:'Rekod contoh sahaja'},
-{id:4,fn:9,date:'2026-08-11',activity:'Contoh: rangka soalan penyelidikan',status:1,next:'Perhalusi objektif kajian'}
-];
-let rows=offline?[]:demo, docs=new Map(), editId=null;
+const rows=[{"n":1,"name":"Pemantauan dan Analisa Situasi Kesihatan","status":"Dalam Tindakan","summary":"Menjalankan pemantauan berkala penyakit berjangkit dan menyumbang kepada semakan kematian di peringkat negeri. Satu laporan akhir kejadian kesihatan awam sedia untuk semakan, dengan cadangan pencegahan dan penambahbaikan."},{"n":2,"name":"Survelan Epidemiologi, Pencegahan dan Pengawalan Penyakit","status":"Belum Dikemas Kini","summary":"Tiada aktiviti dilaporkan dalam kemas kini ini."},{"n":3,"name":"Pembangunan Polisi dan Perancangan","status":"Belum Dikemas Kini","summary":"Tiada aktiviti dilaporkan dalam kemas kini ini."},{"n":4,"name":"Pengurusan Strategik Sistem Kesihatan Awam","status":"Belum Dikemas Kini","summary":"Tiada aktiviti dilaporkan dalam kemas kini ini."},{"n":5,"name":"Peraturan dan Penguatkuasaan","status":"Belum Dikemas Kini","summary":"Tiada aktiviti dilaporkan dalam kemas kini ini."},{"n":6,"name":"Pembangunan dan Perancangan Sumber Manusia","status":"Belum Dikemas Kini","summary":"Tiada aktiviti dilaporkan dalam kemas kini ini."},{"n":7,"name":"Promosi Kesihatan, Penglibatan Sosial dan Pemerkasaan","status":"Belum Dikemas Kini","summary":"Tiada aktiviti dilaporkan dalam kemas kini ini."},{"n":8,"name":"Kualiti Perkhidmatan Kesihatan","status":"Belum Dikemas Kini","summary":"Tiada aktiviti dilaporkan dalam kemas kini ini."},{"n":9,"name":"Penyelidikan, Pembangunan dan Inovasi","status":"Dalam Tindakan","summary":"Penglibatan dalam semakan kajian berkaitan kelangsungan hidup pesakit kanser serviks. Surat lantikan rasmi masih dalam proses."}];
+const statuses=['Belum Dikemas Kini','Dalam Tindakan','Sedia untuk Semakan','Disahkan'];
 const $=s=>document.getElementById(s);
-function el(tag,value,cls){const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e;}
-function opt(select,value,label){const o=el('option',label);o.value=value;select.append(o);}
-function btn(label,action){const b=el('button',label,'btn');b.type='button';b.addEventListener('click',action);return b;}
-function pill(status){return el('span',statuses[status],'pill s'+status);}
-function kDate(s){return s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—';}
-function sorted(){return [...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);}
-function dl(url,name){const a=el('a');a.href=url;a.download=name;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
-function notice(s){$('notice').textContent=s;}
-function filterSet(s){opt(s,'','Semua status');statuses.forEach((n,i)=>opt(s,i,n));}
-filterSet($('filter'));filterSet($('logstatus'));opt($('logfn'),'','Semua fungsi');
-const form=$('record');
-fns.forEach((n,i)=>{opt($('logfn'),i+1,'Fungsi '+(i+1));opt(form.elements.fn,i+1,'Fungsi '+(i+1)+' · '+n);});
-statuses.forEach((n,i)=>opt(form.elements.status,i,n));
-$('mode').textContent=offline?'LUAR TALIAN · Fail tidak dihantar':'DEMO · Data rekaan';
-$('hint').textContent=offline?'Klik sesuatu fungsi untuk melihat log. Pilih fail asal di ruang kerja untuk buka borangnya.':'Klik sesuatu fungsi untuk melihat log contoh. Tiada dokumen sebenar dalam demo ini.';
-$('logintro').textContent=offline?'Log disimpan sebagai fail JSON apabila anda mengeksportnya. Tiada penyegerakan automatik.':'Log rekaan untuk menunjukkan rupa dan penapis dashboard.';
-function renderCards(){
-  const latest=new Map(); for(const r of sorted())if(!latest.has(r.fn))latest.set(r.fn,r);
-  const counts=[0,0,0,0]; fns.forEach((n,i)=>counts[latest.get(i+1)?.status??0]++);
-  $('summary').replaceChildren(...[['Jumlah fungsi',9],...statuses.map((n,i)=>[n,counts[i]])].map(([name,count])=>{const d=el('div',undefined,'box');d.append(el('strong',count),el('span',name));return d;}));
-  const q=$('search').value.trim().toLocaleLowerCase('ms-MY'), s=$('filter').value;
-  const list=fns.flatMap((name,i)=>{
-    const fn=i+1,r=latest.get(fn),status=r?.status??0;
-    if(s!==''&&Number(s)!==status || q&&!(('fungsi '+fn+' '+name+' '+(r?.activity??'')).toLocaleLowerCase('ms-MY').includes(q)))return [];
-    const a=el('article'), head=el('div',undefined,'head');head.append(el('span','Fungsi '+String(fn).padStart(2,'0'),'number'),pill(status));
-    const details=el('dl',undefined,'details');[['Aktiviti terkini',r?.activity??'Tiada rekod'],['Tarikh aktiviti',kDate(r?.date)],['Tindakan seterusnya',r?.next||'—']].forEach(([label,value])=>details.append(el('dt',label),el('dd',value)));
-    const actions=el('div',undefined,'actions'); actions.append(btn('Lihat log',()=>{$('logfn').value=fn;$('month').value='';$('logstatus').value='';renderLog();$('log').scrollIntoView();}));
-    if(offline){const file=docs.get(fn);const d=btn(file?'Buka borang Word':'Borang belum dipilih',()=>dl(URL.createObjectURL(file),file.name));d.disabled=!file;actions.append(d);}
-    a.append(head,el('h3',name),details,actions);return [a];
-  });
-  $('cards').replaceChildren(...list);$('matches').textContent=list.length+' daripada 9 fungsi dipaparkan.';
+function el(tag,value,cls){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n;}
+function option(select,v,t){const o=el('option',t);o.value=v;select.append(o);}
+function pill(s){return el('span',s,'pill s'+statuses.indexOf(s));}
+for(const id of ['filter','logstatus']){option($(id),'','Semua status');statuses.forEach(s=>option($(id),s,s));}
+option($('logfn'),'','Semua fungsi');rows.forEach(r=>option($('logfn'),r.n,'Fungsi '+r.n));
+$('mode').textContent='VERSI AWAM · Ringkasan kemajuan';
+$('hint').textContent='Ringkasan aktiviti yang dikongsi untuk tatapan umum. Borang Word dan log terperinci tidak disertakan.';
+$('logintro').textContent='Paparan ringkas bagi fungsi yang mempunyai kemas kini.';
+$('summary').replaceChildren(...[['Jumlah fungsi',rows.length],...statuses.map(s=>[s,rows.filter(r=>r.status===s).length])].map(([label,count])=>{const n=el('div',undefined,'box');n.append(el('strong',count),el('span',label));return n;}));
+function cards(){
+ const q=$('search').value.trim().toLocaleLowerCase('ms-MY'),s=$('filter').value;
+ const show=rows.filter(r=>(!s||s===r.status)&&(!q||('fungsi '+r.n+' '+r.name+' '+r.summary).toLocaleLowerCase('ms-MY').includes(q)));
+ $('cards').replaceChildren(...show.map(r=>{const a=el('article'),head=el('div',undefined,'head');head.append(el('span','Fungsi '+String(r.n).padStart(2,'0'),'number'),pill(r.status));a.append(head,el('h3',r.name),el('p',r.summary,'details'));return a;}));
+ $('matches').textContent=show.length+' daripada 9 fungsi dipaparkan.';
 }
-function renderLog(){
-  const [f,m,s]=[$('logfn').value,$('month').value,$('logstatus').value];
-  const matching=sorted().filter(r=>(!f||r.fn===Number(f))&&(!m||r.date.startsWith(m))&&(s===''||r.status===Number(s)));
-  $('logbody').replaceChildren(...matching.map(r=>{const tr=el('tr');tr.append(el('td',kDate(r.date)),el('td','Fungsi '+r.fn),el('td',r.activity));const st=el('td');st.append(pill(r.status));tr.append(st,el('td',r.next||'—'));if(offline){const act=el('td');act.append(btn('Sunting',()=>edit(r)),btn('Padam',()=>{if(confirm('Padam rekod ini daripada log semasa?')){rows=rows.filter(x=>x.id!==r.id);if(editId===r.id)resetForm();notice('Rekod dipadam. Eksport log untuk menyimpan perubahan.');render();}}));tr.append(act);}return tr;}));
-  $('logmatches').textContent=matching.length?matching.length+' rekod dipaparkan.':'Tiada rekod sepadan.';
+function log(){
+ const fn=$('logfn').value, s=$('logstatus').value;
+ const show=rows.filter(r=>(!fn||r.n===Number(fn))&&(!s||r.status===s)&&(s||fn||r.status!==statuses[0]));
+ $('logbody').replaceChildren(...show.map(r=>{const tr=el('tr'), td=el('td');td.append(pill(r.status));tr.append(el('td','Fungsi '+r.n),el('td',r.summary),td);return tr;}));
+ $('logmatches').textContent=show.length?show.length+' rekod dipaparkan.':'Tiada rekod sepadan.';
 }
-function render(){renderCards();renderLog();}
-$('search').addEventListener('input',renderCards);$('filter').addEventListener('change',renderCards);
-['logfn','month','logstatus'].forEach(k=>$(k).addEventListener('change',renderLog));
-$('resetlog').addEventListener('click',()=>{['logfn','month','logstatus'].forEach(k=>$(k).value='');renderLog();});
-function resetForm(){editId=null;form.reset();form.elements.date.value=new Date().toLocaleDateString('sv-SE');$('save').textContent='Tambah rekod';$('cancel').classList.add('hide');}
-function edit(r){editId=r.id;['fn','date','activity','status','next'].forEach(k=>form.elements[k].value=r[k]);$('save').textContent='Simpan suntingan';$('cancel').classList.remove('hide');$('entry').scrollIntoView();form.elements.activity.focus();}
-function checked(r){
-  if(!r||!Number.isSafeInteger(r.id)||r.id<=0||!Number.isInteger(r.fn)||r.fn<1||r.fn>9||!Number.isInteger(r.status)||r.status<0||r.status>3||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||typeof r.activity!=='string'||!r.activity.trim()||r.activity.length>200||typeof r.next!=='string'||r.next.length>200)throw Error();
-  const d=new Date(r.date+'T00:00:00Z');if(!Number.isFinite(d.valueOf())||d.toISOString().slice(0,10)!==r.date)throw Error();
-  return {id:r.id,fn:r.fn,date:r.date,activity:r.activity.trim(),status:r.status,next:r.next.trim()};
-}
-if(offline){
-  $('local').classList.remove('hide');$('entry').classList.remove('hide');$('loghead').append(el('th','Urus'));resetForm();
-  $('docs').addEventListener('change',e=>{
-    const duplicates=new Set(), files=new Map();
-    for(const file of e.target.files){const m=file.name.match(/^fungsi[\s_-]*0?([1-9])(?=[\s_.(-]).*\.docx$/i);if(!m)continue;const i=Number(m[1]);if(files.has(i))duplicates.add(i);files.set(i,file);}
-    duplicates.forEach(i=>files.delete(i));docs=files;
-    const missing=fns.map((_,i)=>i+1).filter(i=>!docs.has(i));
-    notice(docs.size+' daripada 9 borang dipadankan.'+(missing.length?' Belum dipadankan: Fungsi '+missing.join(', ')+'.':'')+(duplicates.size?' Pilih satu fail sahaja bagi setiap fungsi yang bertindih.':''));renderCards();
-  });
-  $('cancel').addEventListener('click',resetForm);
-  form.addEventListener('submit',e=>{
-    e.preventDefault();const val=k=>form.elements[k].value;
-    try{const r=checked({id:editId??Math.max(Date.now(),1+rows.reduce((m,x)=>Math.max(m,x.id),0)),fn:Number(val('fn')),date:val('date'),activity:val('activity'),status:Number(val('status')),next:val('next')});rows=[...rows.filter(x=>x.id!==r.id),r];resetForm();render();notice('Rekod dikemas kini. Eksport log untuk menyimpan perubahan.');}catch{notice('Rekod tidak sah. Semak semua medan.');}
-  });
-  $('export').addEventListener('click',()=>{dl(URL.createObjectURL(new Blob([JSON.stringify({schema:1,rows},null,2)],{type:'application/json'})),'SWE-PKD-SPU-log.json');notice('Log dieksport. Simpan fail di lokasi yang diluluskan.');});
-  $('import').addEventListener('change',async e=>{
-    const file=e.target.files[0];e.target.value='';if(!file)return;
-    try{if(file.size>2000000)throw Error();const data=JSON.parse(await file.text());if(data.schema!==1||!Array.isArray(data.rows)||data.rows.length>5000)throw Error();const next=data.rows.map(checked);if(new Set(next.map(x=>x.id)).size!==next.length)throw Error();if(rows.length&&!confirm('Gantikan log semasa dengan fail ini?'))return;rows=next;resetForm();render();notice(rows.length+' rekod diimport. Tindakan ini tidak memuat naik sebarang fail.');}catch{notice('Fail JSON tidak sah. Log semasa tidak diubah.');}
-  });
-}
-render();
+$('search').addEventListener('input',cards);$('filter').addEventListener('change',cards);
+['logfn','logstatus'].forEach(k=>$(k).addEventListener('change',log));
+$('resetlog').addEventListener('click',()=>{['logfn','logstatus'].forEach(k=>$(k).value='');log();});cards();log();
 </script></body></html>
